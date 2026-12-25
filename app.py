@@ -13,7 +13,7 @@ st.write("Business Analysis | India AI Open Round 2")
 
 st.divider()
 
-# Business overview
+# 1. Business Overview
 st.header("1. Business Overview")
 
 c1, c2, c3, c4 = st.columns(4)
@@ -23,16 +23,17 @@ c2.metric("Night Order Share", "16.89%")
 c3.metric("Night CM / Order", "₹-22.78")
 c4.metric("Day CM / Order", "₹55.29")
 
-# Day vs Night performance
+# 2. Day vs Night Performance
 st.header("2. Day vs Night Performance")
 
 comparison = pd.DataFrame({
+    "Period": ["Day", "Night"],
     "Orders": [144383, 29343],
     "AOV (₹)": [575.30, 475.08],
     "CM per Order (₹)": [55.29, -22.78],
     "Refund Rate (%)": [1.81, 2.72],
     "Cancellation Rate (%)": [2.49, 4.10]
-}, index=["Day", "Night"])
+})
 
 period = st.selectbox(
     "Filter performance by period",
@@ -40,63 +41,100 @@ period = st.selectbox(
 )
 
 if period == "Day only":
-    filtered_comparison = comparison.loc[["Day"]]
+    filtered_comparison = comparison[
+        comparison["Period"] == "Day"
+    ]
 elif period == "Night only":
-    filtered_comparison = comparison.loc[["Night"]]
+    filtered_comparison = comparison[
+        comparison["Period"] == "Night"
+    ]
 else:
     filtered_comparison = comparison
 
 st.dataframe(filtered_comparison, use_container_width=True)
 
-chart_data = filtered_comparison.reset_index()
-chart_data = chart_data.rename(columns={"index": "Period"})
-
 st.subheader("Order Comparison")
-st.bar_chart(chart_data, x="Period", y="Orders")
+st.bar_chart(
+    filtered_comparison,
+    x="Period",
+    y="Orders"
+)
 
 st.subheader("Contribution Margin Comparison")
-st.bar_chart(chart_data, x="Period", y="CM per Order (₹)")
+st.bar_chart(
+    filtered_comparison,
+    x="Period",
+    y="CM per Order (₹)"
+)
 
-# Night orders by hour
+# 3. Night Orders by Hour
 st.header("3. Night Orders by Hour")
 
 hourly = pd.DataFrame({
     "Hour": ["00:00", "01:00", "02:00", "03:00"],
     "Orders": [12281, 8796, 5303, 2963]
-}).set_index("Hour")
+})
 
-st.bar_chart(hourly)
+st.bar_chart(hourly, x="Hour", y="Orders")
 
-# City analysis
+# 4. City-wise Night Performance
 st.header("4. City-wise Night Performance")
 
 cities = pd.DataFrame({
+    "City": [
+        "Bengaluru",
+        "Mumbai",
+        "Gurugram",
+        "Hyderabad"
+    ],
     "Night Orders": [10070, 8973, 5239, 5061],
     "CM per Order (₹)": [-2.68, -10.43, -52.41, -53.96]
-}, index=["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"])
+})
 
 selected_cities = st.multiselect(
     "Filter by city",
-    options=cities.index.tolist(),
-    default=cities.index.tolist()
+    options=cities["City"].tolist(),
+    default=cities["City"].tolist()
 )
 
-filtered_cities = cities.loc[selected_cities]
+filtered_cities = cities[
+    cities["City"].isin(selected_cities)
+]
 
-st.bar_chart(filtered_cities["Night Orders"])
+st.subheader("Night Orders by City")
+st.bar_chart(
+    filtered_cities,
+    x="City",
+    y="Night Orders"
+)
+
+st.subheader("Contribution Margin by City")
+st.bar_chart(
+    filtered_cities,
+    x="City",
+    y="CM per Order (₹)"
+)
+
 st.dataframe(filtered_cities, use_container_width=True)
 
-# Refund and cancellation
+# 5. Refund and Cancellation Analysis
 st.header("5. Refund and Cancellation Analysis")
 
 risk = pd.DataFrame({
+    "Period": ["Day", "Night"],
     "Refund Rate (%)": [1.81, 2.72],
     "Cancellation Rate (%)": [2.49, 4.10]
-}, index=["Day", "Night"])
+})
 
-st.bar_chart(risk)
+st.bar_chart(
+    risk,
+    x="Period",
+    y=["Refund Rate (%)", "Cancellation Rate (%)"]
+)
 
-# Experiment
+st.dataframe(risk, use_container_width=True)
+
+# 6. Free Delivery Experiment
 st.header("6. Free Delivery Experiment")
 
 a, b = st.columns(2)
@@ -106,7 +144,7 @@ b.metric("Free Delivery Orders/User", "0.7467")
 
 st.metric("Increase in Night Orders", "+14.85%")
 
-# Findings
+# 7. Key Business Findings
 st.header("7. Key Business Findings")
 
 st.markdown("""
@@ -117,7 +155,7 @@ st.markdown("""
 - Night repeat customer rate is 85.72%.
 """)
 
-# Recommendations
+# 8. Business Recommendations
 st.header("8. Business Recommendations")
 
 st.markdown("""
@@ -136,6 +174,6 @@ st.success(
 
 st.caption(
     "Source: Zippto Night Owl project dataset. "
-    "Filters apply to the displayed summary data. "
+    "Filters apply to displayed summary data, not the full dataset. "
     "Ask-Data was tested in local demo mode, not connected to a live LLM."
 )
