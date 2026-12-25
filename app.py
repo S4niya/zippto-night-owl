@@ -48,11 +48,14 @@ else:
 
 st.dataframe(filtered_comparison, use_container_width=True)
 
+chart_data = filtered_comparison.reset_index()
+chart_data = chart_data.rename(columns={"index": "Period"})
+
 st.subheader("Order Comparison")
-st.bar_chart(filtered_comparison["Orders"])
+st.bar_chart(chart_data, x="Period", y="Orders")
 
 st.subheader("Contribution Margin Comparison")
-st.bar_chart(filtered_comparison["CM per Order (₹)"])
+st.bar_chart(chart_data, x="Period", y="CM per Order (₹)")
 
 # Night orders by hour
 st.header("3. Night Orders by Hour")
